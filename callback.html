@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla authorization</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 36rem; margin: 3rem auto; padding: 0 1.25rem; color: #1d1d1f; line-height: 1.5; }
+    h1 { font-size: 1.4rem; font-weight: 600; }
+    code { display: block; word-break: break-all; background: #f5f5f7; border-radius: 10px; padding: 0.85rem 1rem; font-size: 0.95rem; }
+    button { margin-top: 0.75rem; font: inherit; padding: 0.55rem 1rem; border: 0; border-radius: 980px; background: #0071e3; color: white; }
+    .muted { color: #6e6e73; font-size: 0.9rem; }
+    .err { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Tesla authorization</h1>
+  <p id="msg" class="muted">Reading the response…</p>
+  <div id="box" hidden>
+    <code id="code"></code>
+    <button id="copy" type="button">Copy code</button>
+    <p class="muted" id="state"></p>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code");
+      var state = params.get("state");
+      var error = params.get("error");
+      var msg = document.getElementById("msg");
+      if (error) {
+        msg.className = "err";
+        msg.textContent = "Tesla returned an error: " + error;
+        return;
+      }
+      if (!code) {
+        msg.textContent = "No authorization code in this page URL.";
+        return;
+      }
+      msg.textContent = "Copy this code and send it back. It is not sent anywhere from this page.";
+      document.getElementById("code").textContent = code;
+      document.getElementById("box").hidden = false;
+      if (state) document.getElementById("state").textContent = "state: " + state;
+      document.getElementById("copy").addEventListener("click", function () {
+        navigator.clipboard.writeText(code).then(function () {
+          document.getElementById("copy").textContent = "Copied";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
